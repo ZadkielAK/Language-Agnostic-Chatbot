@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SIH — Multilingual Campus Assistant (Role‑First Prototype)</title>
+  <style>
+    :root{ --bg:#0f1724; --card:#0b1220; --muted:#94a3b8; --accent:#2563eb; --accent-2:#06b6d4; --accent-3:#7c3aed; --success:#16a34a; --danger:#ef4444; --glass:rgba(255,255,255,0.05); --radius:12px; --gap:16px; font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+    *{box-sizing:border-box}
+    body{margin:0; background:linear-gradient(180deg,#071024 0%, #071a2a 100%); color:#e6eef8; -webkit-font-smoothing:antialiased; padding:28px;}
+    .app{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:260px 1fr;gap:20px}
+    .sidebar{background:var(--card);padding:18px;border-radius:12px;min-height:720px;position:sticky;top:20px}
+    .brand{font-weight:800;font-size:18px;margin-bottom:12px;letter-spacing:.4px}
+    .nav{display:flex;flex-direction:column; gap:8px}
+    .nav button{background:transparent;border:1px solid transparent;color:var(--muted);padding:10px;border-radius:8px;text-align:left;cursor:pointer;transition:.2s}
+    .nav button:hover{border-color:rgba(255,255,255,0.06);color:#e8f0ff}
+    .nav button.active{background:linear-gradient(90deg, rgba(37,99,235,0.12), rgba(6,182,212,0.06)); color:#dfeefe; border:1px solid rgba(255,255,255,0.06)}
+    .nav button[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(35%)}
+    .role-pill{display:flex;gap:8px;margin-top:12px}
+    .role-pill button{flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:var(--glass);color:var(--muted);cursor:pointer}
+    .role-pill button.active{background:linear-gradient(90deg, rgba(37,99,235,0.15), rgba(6,182,212,0.1)); color:#e6f0ff}
+    .btn{padding:8px 12px;border-radius:8px;border:none;background:var(--accent);color:white;cursor:pointer;font-weight:600;letter-spacing:.2px}
+    .btn.alt{background:transparent;border:1px solid rgba(255,255,255,0.12)}
+    .btn.purple{background:var(--accent-3)}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:18px;border-radius:12px; border:1px solid rgba(255,255,255,0.05); box-shadow:0 0 0 1px rgba(255,255,255,0.02) inset}
+
+    /* START screen */
+    .start{display:grid;place-items:center;min-height:640px}
+    .start-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%}
+    .start-card{padding:18px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.08);outline:none}
+    .start-card:focus{box-shadow:0 0 0 2px rgba(37,99,235,.6)}
+    .start-card h3{margin:6px 0 4px}
+    .start-btns{display:flex;gap:12px}
+    .start-btns .btn{flex:1}
+
+    /* Chat */
+    .chat-shell{display:grid;grid-template-columns:1fr 340px;gap:18px}
+    .chat-area{display:flex;flex-direction:column;height:640px}
+    .chat-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px}
+    .language-select{display:flex;gap:8px;align-items:center}
+    select{background:#071b2b;border-radius:8px;border:1px solid rgba(255,255,255,0.06);color:#dbe8ff;padding:8px}
+    .messages{flex:1;overflow:auto;padding:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:8px}
+    .msg{max-width:78%;padding:10px;border-radius:12px;margin-bottom:10px;line-height:1.35}
+    .msg.user{margin-left:auto;background:linear-gradient(90deg,#0b1220,#0b1630);border:1px solid rgba(255,255,255,0.06)}
+    .msg.bot{background:linear-gradient(90deg,#071a2a,#082233);border:1px solid rgba(255,255,255,0.06)}
+    .meta{font-size:12px;color:var(--muted);margin-top:6px;display:flex;gap:10px;align-items:center}
+    .verified{background:#063f3a;color:#b7fff1;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.2px}
+    .confidence{display:inline-flex;align-items:center;gap:8px}
+    .meter{width:90px;height:8px;background:rgba(255,255,255,0.06);border-radius:8px;overflow:hidden}
+    .meter > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:70%}
+    .chat-input{display:flex;gap:8px;padding-top:10px}
+    .chat-input textarea{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);color:inherit;resize:none}
+
+    /* Teacher timetable */
+    .timetable{display:grid;grid-template-columns:1fr;gap:12px}
+    table{width:100%;border-collapse:separate;border-spacing:0 8px}
+    th,td{padding:12px 10px;text-align:left}
+    thead th{background:rgba(255,255,255,0.06);font-weight:700}
+    tbody tr td{background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.06)}
+    tbody tr td:first-child{border-radius:10px 0 0 10px}
+    tbody tr td:last-child{border-radius:0 10px 10px 0}
+    .slot{padding:8px;border-radius:8px}
+    .occupied{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.2);color:#fecaca}
+    .free{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);color:#bff7df}
+
+    /* Admin QA */
+    .qa-list{display:grid;gap:10px}
+    .qa{background:rgba(255,255,255,0.04);padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.06)}
+    .qa textarea{width:100%;background:rgba(255,255,255,0.02);border:1px dashed rgba(255,255,255,0.12);color:inherit;padding:8px;border-radius:6px}
+    .publish-row{display:flex;gap:12px;align-items:center;justify-content:space-between}
+
+    /* KPI */
+    .kpis{display:flex;gap:12px}
+    .kpi{flex:1;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));text-align:center;border:1px solid rgba(255,255,255,0.08)}
+    .bar{height:10px;background:rgba(255,255,255,0.08);border-radius:8px;overflow:hidden}
+    .bar > i{display:block;height:100%;width:60%}
+
+    .escalation{display:flex;justify-content:space-between;gap:12px;padding:12px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)}
+
+    @media (max-width:980px){.app{grid-template-columns:1fr} .chat-shell{grid-template-columns:1fr} .sidebar{display:none} body{padding:16px}}
+    /* Role chooser modal */
+    .role-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);z-index:1000}
+    .role-modal.open{display:flex}
+    .role-modal .box{width:700px;max-width:94vw;background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:18px}
+    .role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+    .role-option{padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));cursor:pointer;outline:none}
+    .role-option:focus{box-shadow:0 0 0 2px rgba(37,99,235,.6)}
+    .role-option h4{margin:8px 0 6px}
+    .role-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar card">
+      <div class="brand">Campus Assistant — Prototype</div>
+      <div class="nav" id="nav" role="tablist">
+        <button class="active" data-screen="start">Start</button>
+        <button data-screen="landing">Landing / Chat</button>
+        <button data-screen="student">Student Chat Flow</button>
+        <button data-screen="teacher">Teacher Portal</button>
+        <button data-screen="admin">Admin Dashboard</button>
+        <button data-screen="analytics">Analytics</button>
+        <button data-screen="handoff">Handoff</button>
+        <button data-screen="settings">Settings</button>
+      </div>
+      <div style="margin-top:16px">
+        <div style="font-size:13px;color:var(--muted)">Current role: <strong id="roleLabel">—</strong></div>
+        <div class="role-pill">
+          <button id="role-student">Student</button>
+          <button id="role-teacher">Teacher</button>
+          <button id="role-admin">Admin</button>
+        </div>
+        <button id="changeRole" class="btn alt" style="margin-top:8px;width:100%">Change role</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- START: role choice page -->
+      <section class="card start" id="screen-start">
+        <div>
+          <h2 style="margin-top:0">Choose your role</h2>
+          <p style="color:var(--muted);margin-top:6px">Pages will unlock based on your choice.</p>
+          <div class="start-grid" style="margin-top:16px">
+            <div class="start-card" data-pick-role="student" tabindex="0" role="button" aria-label="Choose Student role">
+              <div class="icon">🎓</div>
+              <h3>Student</h3>
+              <p style="color:var(--muted);margin:6px 0 12px">Chat + Student Flow + Settings + Handoff</p>
+              <div class="start-btns"><button class="btn" id="pickStudent" type="button">Use Student</button></div>
+            </div>
+            <div class="start-card" data-pick-role="teacher" tabindex="0" role="button" aria-label="Choose Teacher role">
+              <div class="icon">👩‍🏫</div>
+              <h3>Teacher</h3>
+              <p style="color:var(--muted);margin:6px 0 12px">Chat + Teacher Portal + Settings + Handoff</p>
+              <div class="start-btns"><button class="btn" style="background:var(--accent-2)" id="pickTeacher" type="button">Use Teacher</button></div>
+            </div>
+            <div class="start-card" data-pick-role="admin" tabindex="0" role="button" aria-label="Choose Admin role">
+              <div class="icon">🛠</div>
+              <h3>Admin</h3>
+              <p style="color:var(--muted);margin:6px 0 12px">Admin Dashboard + Analytics</p>
+              <div class="start-btns"><button class="btn purple" id="pickAdmin" type="button">Use Admin</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Landing / Chat (Student & Teacher) -->
+      <section class="card chat-shell" id="screen-landing" style="display:none">
+        <div class="chat-area">
+          <div class="chat-header">
+            <div><strong>Campus Chat</strong><div style="font-size:12px;color:var(--muted)">Multilingual assistant — demo</div></div>
+            <div class="language-select">
+              <label for="langSelect" style="font-size:12px;color:var(--muted)">Language</label>
+              <select id="langSelect"><option value="hi">Hindi</option><option value="en" selected>English</option><option value="mr">Marathi</option></select>
+              <button class="icon" title="Voice (demo)">🎤</button>
+            </div>
+          </div>
+          <div class="messages" id="messages" aria-live="polite">
+            <div class="msg bot"><div><strong>CampusBot</strong></div><div style="margin-top:6px">नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ?</div><div class="meta"><span class="verified">Verified</span><span class="confidence"><div class="meter"><i style="width:85%"></i></div> High</span></div></div>
+          </div>
+          <div class="chat-input"><textarea id="chatInput" rows="2" placeholder="Type a message... (try: फीस जमा करने की आखिरी तारीख क्या है)"></textarea><button class="btn" id="sendBtn">Send</button></div>
+        </div>
+        <aside style="width:320px;">
+          <div class="card" style="margin-bottom:12px"><div style="font-weight:700">Quick actions</div><div style="margin-top:8px;color:var(--muted);font-size:13px">Try these examples</div><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><button class="btn" style="background:var(--accent)" id="q1">Fee deadline (Hindi)</button><button class="btn" style="background:var(--accent-2)" id="q2">How to pay (EN)</button><button class="btn alt" id="q3">Follow-up demo</button></div></div>
+          <div class="card"><div style="font-weight:700">Answer source</div><div style="font-size:13px;color:var(--muted);margin-top:8px">This reply comes from <strong>circular #2025-09</strong> (admin verified).</div></div>
+        </aside>
+      </section>
+
+      <!-- Student Flow (Student) -->
+      <section class="card" id="screen-student" style="display:none"><h3>Student — Multi-turn Context Demo</h3><div style="display:flex;gap:16px"><div style="flex:1"><div class="messages" id="multiMessages" style="height:420px"></div><div style="display:flex;gap:8px;margin-top:8px"><input id="followInput" placeholder="Ask follow-up (e.g., How can I pay?)" style="flex:1;padding:10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.12)" /><button class="btn" id="followBtn">Ask</button></div></div><div style="width:320px"><div class="card" style="margin-bottom:12px"><div style="font-weight:700">Context</div><div style="font-size:13px;color:var(--muted);margin-top:8px">The bot remembers that the user asked about fee deadline and provides payment instructions in the follow-up.</div></div><div class="card"><div style="font-weight:700">Confidence</div><div style="margin-top:8px"><div class="meter" style="width:100%"><i style="width:60%"></i></div><div style="font-size:13px;color:var(--muted);margin-top:8px">Medium — shows "Escalate" button when confidence &lt;70%</div><div style="margin-top:8px"><button class="btn" id="escalateBtn">Escalate</button></div></div></div></div></section>
+
+      <!-- Teacher Portal (Teacher) -->
+      <section class="card" id="screen-teacher" style="display:none"><h3>Teacher Portal — Timetable Editor</h3><div class="timetable"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700">Week view — CS Dept</div><div><button class="btn" id="openAddLecture">Add extra lecture</button></div></div><table><thead><tr><th>Day</th><th>9:00-10:00</th><th>10:00-11:00</th><th>11:00-12:00</th></tr></thead><tbody id="timetableBody"><tr><td>Mon</td><td class="slot occupied">CS101 — Lecture</td><td class="slot free">Free</td><td class="slot occupied">Lab</td></tr><tr><td>Tue</td><td class="slot free">Free</td><td class="slot occupied">CS202 — Lecture</td><td class="slot free">Free</td></tr><tr><td>Wed</td><td class="slot occupied">CS101 — Lecture</td><td class="slot free">Free</td><td class="slot free">Free</td></tr></tbody></table></div></section>
+
+      <!-- Admin Dashboard (Admin) -->
+      <section class="card" id="screen-admin" style="display:none"><h3>Admin — Upload & Approve Knowledge</h3><div style="display:flex;gap:12px"><div style="flex:1"><div class="card" style="margin-bottom:12px"><div style="font-weight:700">Upload dataset (demo uses .txt to simulate PDF)</div><input type="file" id="fileUpload" accept=".txt" /><div style="font-size:13px;color:var(--muted);margin-top:8px">Drop a syllabus/circular text file to simulate extraction.</div></div><div class="card"><div style="font-weight:700">Auto-generated Q/A (editable)</div><div class="qa-list" id="qaList"></div></div></div><div style="width:320px"><div class="card"><div style="font-weight:700">Publish</div><div style="margin-top:8px;color:var(--muted)">Toggle approval and publish the QA pairs to make them 'verified'.</div><div style="margin-top:12px" class="publish-row"><label>Auto-publish after review <input type="checkbox" id="autopub" /></label><button class="btn" id="publishAllBtn">Publish All</button></div></div><div class="card" style="margin-top:12px"><div style="font-weight:700">Ingestion summary</div><div style="font-size:13px;color:var(--muted);margin-top:8px">Chunks: <strong id="chunks">0</strong> • Candidates: <strong id="cands">0</strong></div></div></div></div></section>
+
+      <!-- Analytics (Admin) -->
+      <section class="card" id="screen-analytics" style="display:none"><h3>Analytics Dashboard</h3><div class="kpis" style="margin-top:12px"><div class="kpi"><div style="font-size:12px;color:var(--muted)">Deflection</div><div style="font-size:20px;font-weight:800">45%</div><div class="bar" style="margin-top:8px"><i style="width:45%;background:linear-gradient(90deg,var(--accent),var(--accent-2))"></i></div></div><div class="kpi"><div style="font-size:12px;color:var(--muted)">Avg Response</div><div style="font-size:20px;font-weight:800">8s</div><div class="bar" style="margin-top:8px"><i style="width:30%"></i></div></div><div class="kpi"><div style="font-size:12px;color:var(--muted)">Languages</div><div style="font-size:20px;font-weight:800">5</div><div class="bar" style="margin-top:8px"><i style="width:65%"></i></div></div></div></section>
+
+      <!-- Handoff (Student & Teacher) -->
+      <section class="card" id="screen-handoff" style="display:none"><h3>Handoff / Staff Panel</h3><div style="display:grid;grid-template-columns:1fr 360px;gap:12px"><div><div style="font-weight:700">Open Escalations</div><div style="margin-top:8px" id="escalationsList"><div class="escalation"><div>Roll no L008 — Payment not reflected</div><div><button class="btn" id="replayBtn">Replay</button></div></div></div></div><div><div style="font-weight:700">Replay Transcript</div><div id="transcript" style="margin-top:8px;background:rgba(255,255,255,0.04);padding:12px;border-radius:8px;min-height:160px">Select an escalation to replay</div></div></div></section>
+
+      <!-- Settings (Student & Teacher) -->
+      <section class="card" id="screen-settings" style="display:none"><h3>Settings</h3><div style="display:flex;gap:12px"><div style="flex:1"><div class="card" style="margin-bottom:12px"><div style="font-weight:700">Role Management</div><div style="margin-top:8px;color:var(--muted)">Add/remove volunteers and assign Admin/Teacher/Reviewer roles.</div></div><div class="card"><div style="font-weight:700">Data Retention</div><div style="margin-top:8px;color:var(--muted)">Retain logs for <select id="retention"><option>30 days</option><option>90 days</option><option>180 days</option></select></div></div></div><div style="width:320px"><div class="card"><div style="font-weight:700">Privacy</div><div style="margin-top:8px;color:var(--muted)">PII redaction: <input type="checkbox" id="pii" checked /> Mask sensitive fields in logs.</div></div></div></div></section>
+
+    </main>
+  </div>
+
+  <!-- Role Selection Modal -->
+  <div class="role-modal" id="roleModal" role="dialog" aria-modal="true" aria-labelledby="roleTitle">
+    <div class="box">
+      <h3 id="roleTitle">Choose your role</h3>
+      <p style="color:var(--muted);margin-top:4px">Select one to unlock the relevant pages.</p>
+      <div class="role-grid">
+        <div class="role-option" data-role="student" tabindex="0" aria-label="Student role">
+          <div class="icon">🎓</div>
+          <h4>Student</h4>
+          <div style="color:var(--muted);font-size:13px">Chat • Student Flow • Settings • Handoff</div>
+        </div>
+        <div class="role-option" data-role="teacher" tabindex="0" aria-label="Teacher role">
+          <div class="icon">👩‍🏫</div>
+          <h4>Teacher</h4>
+          <div style="color:var(--muted);font-size:13px">Chat • Teacher Portal • Settings • Handoff</div>
+        </div>
+        <div class="role-option" data-role="admin" tabindex="0" aria-label="Admin role">
+          <div class="icon">🛠</div>
+          <h4>Admin</h4>
+          <div style="color:var(--muted);font-size:13px">Admin Dashboard • Analytics</div>
+        </div>
+      </div>
+      <div class="role-foot">
+        <button class="btn alt" id="closeRole">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for Add Lecture -->
+  <div class="modal" id="modalAdd" role="dialog" aria-modal="true" aria-labelledby="addLectureTitle" style="display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);position:fixed;inset:0"><div class="box" style="width:640px;background:var(--card);padding:18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)">
+    <h3 id="addLectureTitle">Add Extra Lecture</h3>
+    <div style="display:flex;gap:8px;margin-top:8px"><input id="modalDay" placeholder="Day (e.g., Fri)" style="flex:1;padding:10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.12)" /><input id="modalSlot" placeholder="Time slot (e.g., 10:00-11:00)" style="flex:1;padding:10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.12)" /></div>
+    <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="confirmAddBtn">Confirm</button><button id="cancelAddBtn" class="btn alt">Cancel</button></div>
+    <div style="font-size:13px;color:var(--muted);margin-top:8px">If the slot conflicts, a visual animation will show the conflict.</div>
+  </div></div>
+
+  <script>
+  window.addEventListener('DOMContentLoaded', () => {
+    // ----- Utilities
+    const $ = (q,root=document)=>root.querySelector(q);
+    const $$ = (q,root=document)=>Array.from(root.querySelectorAll(q));
+
+    // ----- Roles and access
+    const ROLES = {
+      student: { label:'Student', allowed:['start','landing','student','settings','handoff'], default:'landing' },
+      teacher: { label:'Teacher', allowed:['start','landing','teacher','settings','handoff'], default:'teacher' },
+      admin:   { label:'Admin',   allowed:['start','admin','analytics'], default:'admin' }
+    };
+
+    function getRole(){ return localStorage.getItem('sih_role') || ''; }
+    function setRole(role){ localStorage.setItem('sih_role', role); updateRoleUI(); updateNavForRole(); const def=ROLES[role]?.default||'start'; showScreen(def); }
+    function updateRoleUI(){ const r=getRole(); $('#roleLabel').textContent = r? ROLES[r].label : '—'; ['student','teacher','admin'].forEach(k=>{ const b=$('#role-'+k); if(b) b.classList.toggle('active', k===r); }); }
+    function isAllowed(screen){ const r=getRole(); return r && ROLES[r].allowed.includes(screen); }
+    function updateNavForRole(){ const r=getRole(); $$('#nav button').forEach(b=>{ const s=b.dataset.screen; const ok = s==='start' || (r && ROLES[r].allowed.includes(s)); b.disabled=!ok; b.setAttribute('aria-disabled', String(!ok)); }); }
+
+    function showScreen(id){ $$('main section.card').forEach(s=>s.style.display='none'); const el=$('#screen-'+id); if(el) el.style.display=''; localStorage.setItem('sih_current_tab', id); if(id==='teacher') wireTeacherOnce(); }
+
+    // Sidebar nav
+    $$('#nav button').forEach(btn=>btn.addEventListener('click',e=>{ const target=e.currentTarget.dataset.screen; $$('#nav button').forEach(b=>b.classList.remove('active')); e.currentTarget.classList.add('active'); if(target!=='start' && !isAllowed(target)){ alert('Access denied for current role.'); return showScreen('start'); } showScreen(target); }));
+
+    // Role modal helpers
+    const roleModal = document.getElementById('roleModal');
+    function openRoleModal(){ roleModal.classList.add('open'); roleModal.focus?.(); }
+    function closeRoleModal(){ roleModal.classList.remove('open'); }
+    roleModal.addEventListener('click', (e)=>{ if(e.target===roleModal) closeRoleModal(); });
+    document.getElementById('closeRole').addEventListener('click', closeRoleModal);
+    roleModal.addEventListener('click', (e)=>{ const opt=e.target.closest('.role-option'); if(opt){ setRole(opt.dataset.role); closeRoleModal(); }});
+    roleModal.addEventListener('keydown', (e)=>{ if((e.key==='Enter'||e.key===' ') && e.target.classList.contains('role-option')){ e.preventDefault(); setRole(e.target.dataset.role); closeRoleModal(); }});
+
+    // First load
+    const savedRole=getRole(); if(!savedRole){ showScreen('start'); } else { updateRoleUI(); updateNavForRole(); showScreen(ROLES[savedRole].default); }
+
+    // Sidebar role pills + change role
+    $('#role-student').addEventListener('click',()=> setRole('student'));
+    $('#role-teacher').addEventListener('click',()=> setRole('teacher'));
+    $('#role-admin').addEventListener('click',()=> setRole('admin'));
+    $('#changeRole').addEventListener('click',()=> { showScreen('start'); openRoleModal(); });
+    $('#changeRole').addEventListener('click',()=> showScreen('start'));
+
+    // Start page: click anywhere on the role cards or the buttons
+    const start = $('#screen-start');
+    start.addEventListener('click', (e)=>{ const card=e.target.closest('[data-pick-role]'); if(card){ setRole(card.dataset.pickRole); } });
+    start.addEventListener('keydown', (e)=>{ if((e.key==='Enter'||e.key===' ') && e.target.matches('[data-pick-role]')){ e.preventDefault(); setRole(e.target.dataset.pickRole); } });
+    $('#pickStudent').addEventListener('click',()=> setRole('student'));
+    $('#pickTeacher').addEventListener('click',()=> setRole('teacher'));
+    $('#pickAdmin').addEventListener('click',()=> setRole('admin'));
+
+    // ----- Chat
+    const messages = $('#messages');
+    const chatInput = $('#chatInput');
+    $('#sendBtn').addEventListener('click', sendMsg);
+    chatInput.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMsg(); }});
+
+    function sanitize(str){ return (str||'').replace(/[&<>\"]{1}/g, s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s])); }
+    function appendMsg(who,text,opts={verified:false,confidence:80}){ const wrap=document.createElement('div'); wrap.className='msg '+(who==='user'?'user':'bot'); const safe=sanitize(text); wrap.innerHTML=<div>${safe}</div><div class="meta">${opts.verified?'<span class="verified">Verified</span>':''} <span class="confidence"><div class="meter"><i style="width:${Math.max(0,Math.min(100,opts.confidence||60))}%"></i></div> ${opts.confidence>75?'High':opts.confidence>50?'Medium':'Low'}</span></div>; messages.appendChild(wrap); messages.scrollTop=messages.scrollHeight; }
+
+    function detectIntent(txt){ const t=(txt||'').toLowerCase(); const hit=a=>a.some(k=>t.includes(k)); const kws={ deadline:['deadline','last date','due date','आखिरी तारीख','अंतिम तारीख','डेडलाइन'], payment:['how to pay','pay fees','upi','netbanking','fee online','कैसे भुगतान','भुगतान','पेमेंट','नेट बैंकिंग','ऑनलाइन फी'], timetable_change:['change timetable','timetable change','reschedule','add lecture','extra lecture','edit timetable','टाइमटेबल','समय सारणी','अतिरिक्त लेक्चर','कक्षा जोड़','वेळापत्रक'], greeting:['hi','hello','namaste','नमस्ते','hola','hey','नमस्कार'] }; if(hit(kws.deadline)) return {intent:'deadline',confidence:90}; if(hit(kws.payment)) return {intent:'payment',confidence:85}; if(hit(kws.timetable_change)) return {intent:'timetable_change',confidence:80}; if(hit(kws.greeting)) return {intent:'greeting',confidence:75}; return {intent:'fallback',confidence:55}; }
+
+    function replyForIntent(intent){ switch(intent){ case 'deadline': return 'Your fee deadline is 30 Sept 2025. Check Finance > Due Dates.'; case 'payment': return 'Pay via Portal using UPI/NetBanking/Card. Steps: Login → Fees → Pay → Choose UPI/NetBanking → Confirm.'; case 'timetable_change': return 'Switching to Teacher Portal… pick a free slot and click “Add extra lecture”.'; case 'greeting': return 'Hi! Ask about fees, timetable, scholarships, or events.'; default: return 'I’m not fully sure. Try rephrasing or open Handoff.'; } }
+
+    function botReply(userText){ const {intent,confidence}=detectIntent(userText); const reply=replyForIntent(intent); const verified=['deadline','payment','timetable_change'].includes(intent); if(intent==='timetable_change'){ setTimeout(()=> setRole('teacher'), 300); } appendMsg('bot', reply, {verified,confidence}); }
+    function sendMsg(){ if(!isAllowed('landing')){ alert('Chat is only for Student/Teacher roles.'); return; } const t=chatInput; const val=(t.value||'').trim(); if(!val) return; appendMsg('user', val); setTimeout(()=>botReply(val), 600); t.value=''; t.focus(); }
+
+    // Quick actions
+    $('#q1').addEventListener('click',()=>{ $('#chatInput').value='कॉलेज फीस जमा करने की आखिरी तारीख क्या है?'; showScreen('landing'); sendMsg(); });
+    $('#q2').addEventListener('click',()=>{ $('#chatInput').value='How to pay fees online?'; showScreen('landing'); sendMsg(); });
+    $('#q3').addEventListener('click',()=> openStudentMulti());
+
+    // ----- Student multi-turn
+    const multi = $('#multiMessages');
+    $('#followBtn').addEventListener('click', sendFollow);
+    function openStudentMulti(){ if(!isAllowed('student')){ alert('Student Flow is for Student role.'); return; } showScreen('student'); multi.innerHTML=''; pushMulti('user','कॉलेज फीस जमा करने की आखिरी तारीख क्या है?'); setTimeout(()=>pushMulti('bot','आपकी फीस जमा करने की अंतिम तारीख 30 सितंबर 2025 है।',true,88),700); }
+    function pushMulti(who,txt,verified=false,conf=75){ const m=document.createElement('div'); m.className='msg '+(who==='user'?'user':'bot'); m.innerHTML=<div>${sanitize(txt)}</div><div class="meta">${verified?'<span class="verified">Verified</span>':''} <span class="confidence"><div class="meter"><i style="width:${conf}%"></i></div> ${conf>75?'High':conf>50?'Medium':'Low'}</span></div>; multi.appendChild(m); multi.scrollTop=multi.scrollHeight; }
+    function sendFollow(){ if(!isAllowed('student')) return; const v=($('#followInput').value||'').trim(); if(!v) return; pushMulti('user', v); setTimeout(()=>pushMulti('bot','आप ऑनलाइन पोर्टल से UPI/Netbanking द्वारा भुगतान कर सकते हैं।',false,60),650); $('#followInput').value=''; }
+    $('#escalateBtn').addEventListener('click',()=> alert('Escalation created — staff will review the transcript.'));
+
+    // ----- Teacher modal + conflict detection
+    function wireTeacherOnce(){ if(wireTeacherOnce._done) return; wireTeacherOnce._done=true; const modal=$('#modalAdd'); const openAdd=$('#openAddLecture'); const confirmAddBtn=$('#confirmAddBtn'); const cancelAddBtn=$('#cancelAddBtn'); openAdd.addEventListener('click',()=> modal.style.display='flex'); cancelAddBtn.addEventListener('click',()=> modal.style.display='none'); confirmAddBtn.addEventListener('click',()=>{ const day=$('#modalDay').value.trim(); const slot=$('#modalSlot').value.trim(); if(!day||!slot){ alert('Fill day and slot'); return; } const rows=$$('#timetableBody tr'); let conflict=false, targetTd=null; rows.forEach(tr=>{ const dayCell=tr.children[0].innerText.trim().toLowerCase(); if(dayCell.startsWith(day.toLowerCase())){ for(let i=1;i<tr.children.length;i++){ const cell=tr.children[i]; if(cell.classList.contains('free')){ targetTd=cell; break; } else { conflict=true; } } } }); if(conflict && !targetTd){ const body=$('#timetableBody'); body.style.transition='transform 0.08s'; body.style.transform='translateX(-6px)'; setTimeout(()=>body.style.transform='translateX(6px)',80); setTimeout(()=>body.style.transform='translateX(0px)',160); $$('.occupied').forEach(el=>{ el.style.transition='background 0.2s'; el.style.background='rgba(239,68,68,0.25)'; setTimeout(()=>el.style.background='rgba(239,68,68,0.12)',400); }); setTimeout(()=> modal.style.display='none', 800); return; } if(targetTd){ targetTd.classList.remove('free'); targetTd.classList.add('occupied'); targetTd.innerText='Extra Lecture — Added'; alert('Lecture added and students notified (demo)'); modal.style.display='none'; } }); }
+
+    // ----- Admin ingestion
+    $('#fileUpload').addEventListener('change', e=>{ const f=e.target.files[0]; if(!f) return; const reader=new FileReader(); reader.onload=ev=>simulateExtraction(ev.target.result); reader.readAsText(f); });
+    function simulateExtraction(text){ const sentences=text.split(/[\.\n]+/).map(s=>s.trim()).filter(Boolean); const qaList=$('#qaList'); qaList.innerHTML=''; $('#chunks').innerText=sentences.length; $('#cands').innerText=Math.min(5,sentences.length); for(let i=0;i<Math.min(5,sentences.length);i++){ const q=(sentences[i]||'').slice(0,80)+'?'; const a=sentences[i+1]||'Refer to circular.'; const div=document.createElement('div'); div.className='qa'; div.innerHTML=<div style="font-weight:700">Q:</div><textarea>${q}</textarea><div style="font-weight:700;margin-top:8px">A:</div><textarea>${a}</textarea><div class="publish-row"><label><input type="checkbox" class="verif" /> Mark verified</label><button class="btn publishBtn">Publish</button></div>; qaList.appendChild(div);} qaList.addEventListener('click',ev=>{ const btn=ev.target.closest('.publishBtn'); if(!btn) return; const root=btn.closest('.qa'); const cb=root.querySelector('.verif'); if(!cb.checked){ alert('Mark verified to publish.'); return; } root.style.opacity=0.65; btn.innerText='Published'; },{once:true}); }
+    $('#publishAllBtn').addEventListener('click',()=>{ $$('#qaList .qa').forEach(q=>{ const cb=q.querySelector('.verif'); if(cb && cb.checked){ const btn=q.querySelector('.publishBtn'); if(btn){ btn.innerText='Published'; q.style.opacity=0.65; } } }); alert('Published verified QAs (demo)'); });
+
+    // ----- Handoff replay
+    $('#replayBtn').addEventListener('click',()=>{ $('#transcript').innerHTML='<div><strong>Student:</strong> क्‍या फीस जमा करने की आख़िरी तारीख है?</div><div style="margin-top:6px"><strong>Bot:</strong> 30-Sep-2025 — payment via online portal.</div>'; showScreen('handoff'); });
+  });
+  </script>
+</body>
+</html>
